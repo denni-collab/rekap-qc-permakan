@@ -380,7 +380,30 @@
       return s;
     }
 
-    // Saat file dipilih, JANGAN otomatis proses — aktifkan tombol Run saja
+    // Pemecah operator otomatis: memisahkan berdasarkan baris baru (\n) MAUPUN tanda koma diikuti NIK
+    function splitOperators(rawText) {
+      const byLine = String(rawText || "").split(String.fromCharCode(10));
+      const results = [];
+
+      byLine.forEach(line => {
+        const cleanedLine = line.replace(String.fromCharCode(13), "").trim();
+        if (!cleanedLine || cleanedLine === "-") return;
+
+        // Pecah lagi jika ada koma (,) yang diikuti angka NIK minimal 4 digit & tanda hubung (-)
+        const subEntries = cleanedLine.split(/,\s*(?=\d{4,}\s*-)/);
+        subEntries.forEach(entry => {
+          const clean = entry.trim();
+          if (!clean || clean === "-") return;
+          const parts = clean.split(" - ");
+          const nik = (parts[0] || "").trim();
+          const nama = (parts.slice(1).join(" - ") || clean).trim();
+          results.push({ nik: nik, nama: nama });
+        });
+      });
+
+      return results;
+    }
+
     function onFileSelected(event) {
       const file = event.target.files[0];
       const status = document.getElementById("excelStatus");
@@ -400,7 +423,6 @@
       status.className = "text-xs text-blue-700 font-medium mt-2";
     }
 
-    // Jalankan pembacaan file hanya saat tombol Run diklik
     function runExcelProcess() {
       if (!selectedFile) return;
 
@@ -439,148 +461,3 @@
             if (firstReason && firstReason !== "-") {
               defectItems.push({ reason: firstReason, cls: firstClass });
             }
-
-            for (let j = i + 1; j < rows.length; j++) {
-              const nextRow = rows[j];
-              const nextTgl = String(nextRow[keyTanggal] || "").trim();
-              const nextNik = String(nextRow[keyNikNama] || "").trim();
-              if (nextTgl !== "" || nextNik !== "") break;
-              const nextReason = cleanText(nextRow[keyReason]);
-              const nextClass = normalizeClass(nextRow[keyClass]);
-              if (nextReason && nextReason !== "-") {
-                defectItems.push({ reason: nextReason, cls: nextClass });
-              }
-            }
-
-            const linesSplit = rawNikNama.split(String.fromCharCode(10));
-            linesSplit.forEach(entry => {
-              const clean = entry.replace(String.fromCharCode(13), "").trim();
-              if (!clean || clean === "-") return;
-              const parts = clean.split(" - ");
-              const nik = (parts[0] || "").trim();
-              const nama = (parts.slice(1).join(" - ") || clean).trim();
-              parsed.push({
-                tanggal: tgl,
-                line: line,
-                defects: defectItems,
-                nik: nik,
-                nama: nama
-              });
-            });
-          }
-
-          rawData = parsed;
-          updateLineOptions();
-          renderRanking();
-          status.textContent = "Selesai! " + parsed.length + " catatan operator berhasil diproses dari \"" + sheetName + "\".";
-          status.className = "text-xs text-emerald-700 font-medium mt-2";
-        } catch (err) {
-          console.error(err);
-          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
-          status.className = "text-xs text-rose-600 font-medium mt-2";
-        }
-      };
-      reader.readAsArrayBuffer(selectedFile);
-    }
-
-    function renderRanking() {
-      const bulan = document.getElementById("filterBulan").value;
-      const line = document.getElementById("filterLine").value;
-      const cari = document.getElementById("filterCari").value.trim().toLowerCase();
-
-      const allowCritical = activeClasses.CRITICAL;
-      const allowMajor = activeClasses.MAJOR;
-      const allowMinor = activeClasses.MINOR;
-
-      const selectedLabels = [];
-      if (allowCritical) selectedLabels.push("Critical");
-      if (allowMajor) selectedLabels.push("Major");
-      if (allowMinor) selectedLabels.push("Minor");
-      document.getElementById("infoKlasifikasi").textContent =
-        selectedLabels.length === 0
-          ? "Tidak ada dipilih"
-          : selectedLabels.join(", ");
-
-      const rekap = {};
-      let totalKejadian = 0;
-
-      rawData.forEach(item => {
-        if (bulan && !(item.tanggal || "").startsWith(bulan)) return;
-        if (line !== "ALL" && item.line !== line) return;
-
-        const matchedDefects = (item.defects || []).filter(d => {
-          if (d.cls === "CRITICAL") return allowCritical;
-          if (d.cls === "MAJOR") return allowMajor;
-          if (d.cls === "MINOR") return allowMinor;
-          return allowCritical && allowMajor && allowMinor;
-        });
-
-        if (matchedDefects.length === 0) return;
-
-        if (cari) {
-          const reasonText = matchedDefects.map(d => d.reason).join(" ");
-          const hay = (item.nik + " " + item.nama + " " + reasonText).toLowerCase();
-          if (!hay.includes(cari)) return;
-        }
-
-        const key = item.nik + "__" + item.nama;
-        if (!rekap[key]) {
-          rekap[key] = { nik: item.nik, nama: item.nama, total: 0, reasons: {} };
-        }
-        rekap[key].total += 1;
-        totalKejadian += 1;
-
-        matchedDefects.forEach(d => {
-          rekap[key].reasons[d.reason] = (rekap[key].reasons[d.reason] || 0) + 1;
-        });
-      });
-
-      const ranking = Object.values(rekap).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
-
-      document.getElementById("statTotal").textContent = totalKejadian;
-      document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
-
-      const tbody = document.getElementById("rankingBody");
-      const colSpan = showDefect ? 5 : 4;
-      if (!ranking.length) {
-        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = ranking.map((row, idx) => {
-        const badgeClass = idx === 0
-          ? "bg-rose-100 text-rose-700"
-          : idx === 1
-          ? "bg-amber-100 text-amber-700"
-          : idx === 2
-          ? "bg-orange-100 text-orange-700"
-          : "bg-slate-100 text-slate-600";
-
-        let defectCell = "";
-        if (showDefect) {
-          const reasonBadges = Object.entries(row.reasons)
-            .sort((a, b) => b[1] - a[1])
-            .map(([rName, rCount]) =>
-              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 defect-tag">' +
-                rName + ' <b>(' + rCount + ')</b>' +
-              '</span>'
-            ).join("");
-          defectCell = '<td class="py-2 px-4">' + (reasonBadges || '<span class="text-xs text-slate-400">-</span>') + '</td>';
-        }
-
-        return (
-          '<tr class="hover:bg-slate-50 transition align-top">' +
-            '<td class="py-2 px-4 text-center">' +
-              '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold print-badge ' + badgeClass + '">' + (idx + 1) + '</span>' +
-            '</td>' +
-            '<td class="py-2 px-4 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">' + row.nik + '</td>' +
-            '<td class="py-2 px-4 font-medium text-slate-900 whitespace-nowrap">' + row.nama + '</td>' +
-            defectCell +
-            '<td class="py-2 px-4 text-right font-bold text-blue-700 whitespace-nowrap">' + row.total + '</td>' +
-          '</tr>'
-        );
-      }).join("");
-    }
-  </script>
-</body>
-</html>
