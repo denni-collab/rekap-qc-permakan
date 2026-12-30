@@ -9,11 +9,12 @@
   <style>
     @media print {
       @page {
-        margin: 8mm;
+        margin: 5mm;
       }
       body {
         background: #fff !important;
-        font-size: 11px !important;
+        font-size: 9.5px !important;
+        line-height: 1.15 !important;
       }
       .print-wrap {
         max-width: 100% !important;
@@ -21,31 +22,39 @@
         margin: 0 !important;
       }
       .print-stats {
-        gap: 6px !important;
-        margin-bottom: 8px !important;
+        display: grid !important;
+        grid-template-columns: 2fr 1fr 1.2fr !important;
+        gap: 4px !important;
+        margin-bottom: 5px !important;
       }
       .print-stats > div {
-        padding: 6px 10px !important;
-        border-radius: 6px !important;
+        padding: 4px 8px !important;
+        border-radius: 4px !important;
         box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .print-title-line {
+        font-size: 13px !important;
+        line-height: 1.15 !important;
+      }
+      .print-stats .stat-label {
+        font-size: 8.5px !important;
       }
       .print-stats .stat-val {
-        font-size: 14px !important;
-        margin-top: 2px !important;
+        font-size: 12px !important;
+        margin-top: 1px !important;
       }
       .print-table-box {
-        border-radius: 6px !important;
+        border-radius: 4px !important;
         box-shadow: none !important;
-      }
-      .print-table-header {
-        padding: 6px 10px !important;
+        border: 1px solid #cbd5e1 !important;
       }
       table {
-        font-size: 10.5px !important;
+        font-size: 9.5px !important;
       }
       th, td {
-        padding: 3px 6px !important;
-        line-height: 1.25 !important;
+        padding: 1.5px 4px !important;
+        line-height: 1.15 !important;
       }
       .print-badge {
         width: auto !important;
@@ -53,14 +62,15 @@
         background: transparent !important;
         color: #1e293b !important;
         padding: 0 !important;
-        font-size: 10.5px !important;
+        font-size: 9.5px !important;
       }
       .defect-tag {
-        font-size: 9.5px !important;
-        padding: 1px 4px !important;
-        margin: 0 2px 2px 0 !important;
+        font-size: 8.5px !important;
+        padding: 0px 3px !important;
+        margin: 0 2px 1px 0 !important;
         border: 1px solid #cbd5e1 !important;
         background: #f8fafc !important;
+        line-height: 1.15 !important;
       }
       tr {
         page-break-inside: avoid;
@@ -169,40 +179,40 @@
       </div>
     </div>
 
-    <!-- Kartu Ringkasan -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5 print-stats">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">Total Operator Terlibat</div>
-        <div id="statOperator" class="text-2xl font-bold text-slate-900 mt-1 stat-val">0</div>
+    <!-- Kartu Ringkasan (Sudah disesuaikan) -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4 print-stats">
+      <!-- Kartu 1: Daftar Ranking Permakan + Nama Line -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:col-span-6 flex flex-col justify-center">
+        <div id="judulKartuUtama" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight print-title-line">
+          Daftar Ranking Permakan
+        </div>
+        <div id="infoPeriode" class="text-xs font-medium text-slate-500 mt-1 stat-label">Semua periode</div>
       </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <div class="text-xs text-slate-500">Total Kejadian Permakan</div>
-        <div id="statTotal" class="text-2xl font-bold text-blue-600 mt-1 stat-val">0</div>
+
+      <!-- Kartu 2: Total Permakan -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:col-span-3 flex flex-col justify-center">
+        <div class="text-xs text-slate-500 stat-label">Total Permakan</div>
+        <div id="statTotal" class="text-2xl font-bold text-blue-600 mt-0.5 stat-val">0</div>
       </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 col-span-2 sm:col-span-1">
-        <div class="text-xs text-slate-500">Peringkat #1 Terbanyak</div>
-        <div id="statTop" class="text-sm font-bold text-rose-600 mt-1.5 truncate stat-val">-</div>
+
+      <!-- Kartu 3: Klasifikasi -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:col-span-3 flex flex-col justify-center">
+        <div class="text-xs text-slate-500 stat-label">Klasifikasi</div>
+        <div id="infoKlasifikasi" class="text-sm sm:text-base font-bold text-rose-600 mt-0.5 stat-val">Critical, Major, Minor</div>
       </div>
     </div>
 
     <!-- Tabel Ranking -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-table-box">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 print-table-header">
-        <h2 id="judulTabel" class="font-bold text-slate-800">Daftar Ranking Permakan (Terbanyak → Terendah)</h2>
-        <div class="text-right">
-          <div id="infoKlasifikasi" class="text-xs font-semibold text-blue-700">Klasifikasi: Semua (Critical, Major, Minor)</div>
-          <div id="infoPeriode" class="text-xs font-medium text-slate-500">Belum ada data</div>
-        </div>
-      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
             <tr>
-              <th class="py-3 px-4 w-12 text-center">No</th>
-              <th class="py-3 px-4 whitespace-nowrap">NIK</th>
-              <th class="py-3 px-4 whitespace-nowrap">Nama Operator</th>
-              <th id="thDefect" class="py-3 px-4">Rincian Defect</th>
-              <th class="py-3 px-4 text-right whitespace-nowrap">Total Permakan</th>
+              <th class="py-2.5 px-4 w-12 text-center">No</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">NIK</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">Nama Operator</th>
+              <th id="thDefect" class="py-2.5 px-4">Rincian Defect</th>
+              <th class="py-2.5 px-4 text-right whitespace-nowrap">Total Permakan</th>
             </tr>
           </thead>
           <tbody id="rankingBody" class="divide-y divide-slate-100">
@@ -262,19 +272,19 @@
       const namaLine = document.getElementById("inputJudulLine").value.trim();
       const judulLaporan = document.getElementById("judulLaporan");
       const subjudulLine = document.getElementById("subjudulLine");
-      const judulTabel = document.getElementById("judulTabel");
+      const judulKartuUtama = document.getElementById("judulKartuUtama");
 
       if (namaLine) {
         judulLaporan.textContent = "Rekap & Ranking Permakan QC — " + namaLine;
         subjudulLine.textContent = "Line: " + namaLine;
         subjudulLine.classList.remove("hidden");
-        judulTabel.textContent = "Daftar Ranking Permakan (" + namaLine + ")";
+        judulKartuUtama.textContent = "Daftar Ranking Permakan " + namaLine;
         document.title = "Rekap Permakan QC - " + namaLine;
       } else {
         judulLaporan.textContent = "Rekap & Ranking Permakan QC";
         subjudulLine.textContent = "";
         subjudulLine.classList.add("hidden");
-        judulTabel.textContent = "Daftar Ranking Permakan (Terbanyak → Terendah)";
+        judulKartuUtama.textContent = "Daftar Ranking Permakan";
         document.title = "Rekap & Ranking Permakan QC";
       }
     }
@@ -300,242 +310,4 @@
 
     function resetFilter() {
       document.getElementById("inputJudulLine").value = "";
-      document.getElementById("filterBulan").value = "";
-      document.getElementById("filterLine").value = "ALL";
-      document.getElementById("filterCari").value = "";
-      selectAllClasses();
-      updateJudulLine();
-    }
-
-    function updateLineOptions() {
-      const select = document.getElementById("filterLine");
-      const lines = [...new Set(rawData.map(d => d.line).filter(Boolean))].sort();
-      select.innerHTML = '<option value="ALL">Semua Line</option>';
-      lines.forEach(line => {
-        const opt = document.createElement("option");
-        opt.value = line;
-        opt.textContent = line;
-        select.appendChild(opt);
-      });
-    }
-
-    function cleanText(val) {
-      return String(val || "")
-        .replace(/^\s*\d+\.\s*/, "")
-        .trim();
-    }
-
-    function normalizeClass(val) {
-      const s = cleanText(val).toLowerCase();
-      if (s.includes("crit")) return "CRITICAL";
-      if (s.includes("maj")) return "MAJOR";
-      if (s.includes("min")) return "MINOR";
-      return "OTHER";
-    }
-
-    function parseExcelDate(val) {
-      if (!val) return "";
-      if (typeof val === "number") {
-        const epoch = new Date(Date.UTC(1899, 11, 30));
-        const d = new Date(epoch.getTime() + val * 86400000);
-        return d.toISOString().slice(0, 10);
-      }
-      if (val instanceof Date && !isNaN(val)) {
-        return val.toISOString().slice(0, 10);
-      }
-      const s = String(val).trim();
-      const parsed = new Date(s);
-      if (!isNaN(parsed) && s.length >= 8) {
-        return parsed.toISOString().slice(0, 10);
-      }
-      return s;
-    }
-
-    function handleExcelUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const status = document.getElementById("excelStatus");
-      status.textContent = "Membaca file " + file.name + "...";
-      status.className = "text-xs text-blue-700 font-medium mt-2";
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
-          const sheetName = workbook.SheetNames.includes("Data QC") ? "Data QC" : workbook.SheetNames[0];
-          const sheet = workbook.Sheets[sheetName];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-
-          const parsed = [];
-          for (let i = 0; i < rows.length; i++) {
-            const row = rows[i];
-            const keys = Object.keys(row);
-            const keyNikNama = keys.find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
-            const keyTanggal = keys.find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
-            const keyLine = keys.find(k => k.toLowerCase().includes("line")) || "Line";
-            const keyReason = keys.find(k => k.toLowerCase().includes("defect reason")) || "Defect Reason";
-            const keyClass = keys.find(k => k.toLowerCase().includes("clasif") || k.toLowerCase().includes("classif")) || "Defect Clasification";
-
-            const rawNikNama = String(row[keyNikNama] || "").trim();
-            if (!rawNikNama || rawNikNama === "-") continue;
-
-            const tgl = parseExcelDate(row[keyTanggal]);
-            const line = String(row[keyLine] || "").trim();
-
-            const defectItems = [];
-            const firstReason = cleanText(row[keyReason]);
-            const firstClass = normalizeClass(row[keyClass]);
-            if (firstReason && firstReason !== "-") {
-              defectItems.push({ reason: firstReason, cls: firstClass });
-            }
-
-            for (let j = i + 1; j < rows.length; j++) {
-              const nextRow = rows[j];
-              const nextTgl = String(nextRow[keyTanggal] || "").trim();
-              const nextNik = String(nextRow[keyNikNama] || "").trim();
-              if (nextTgl !== "" || nextNik !== "") break;
-              const nextReason = cleanText(nextRow[keyReason]);
-              const nextClass = normalizeClass(nextRow[keyClass]);
-              if (nextReason && nextReason !== "-") {
-                defectItems.push({ reason: nextReason, cls: nextClass });
-              }
-            }
-
-            const linesSplit = rawNikNama.split(String.fromCharCode(10));
-            linesSplit.forEach(entry => {
-              const clean = entry.replace(String.fromCharCode(13), "").trim();
-              if (!clean || clean === "-") return;
-              const parts = clean.split(" - ");
-              const nik = (parts[0] || "").trim();
-              const nama = (parts.slice(1).join(" - ") || clean).trim();
-              parsed.push({
-                tanggal: tgl,
-                line: line,
-                defects: defectItems,
-                nik: nik,
-                nama: nama
-              });
-            });
-          }
-
-          rawData = parsed;
-          updateLineOptions();
-          renderRanking();
-          status.textContent = "Selesai! " + parsed.length + " catatan operator terbaca dari \"" + sheetName + "\".";
-          status.className = "text-xs text-emerald-700 font-medium mt-2";
-        } catch (err) {
-          console.error(err);
-          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
-          status.className = "text-xs text-rose-600 font-medium mt-2";
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function renderRanking() {
-      const bulan = document.getElementById("filterBulan").value;
-      const line = document.getElementById("filterLine").value;
-      const cari = document.getElementById("filterCari").value.trim().toLowerCase();
-
-      const allowCritical = activeClasses.CRITICAL;
-      const allowMajor = activeClasses.MAJOR;
-      const allowMinor = activeClasses.MINOR;
-
-      const selectedLabels = [];
-      if (allowCritical) selectedLabels.push("Critical");
-      if (allowMajor) selectedLabels.push("Major");
-      if (allowMinor) selectedLabels.push("Minor");
-      document.getElementById("infoKlasifikasi").textContent =
-        selectedLabels.length === 3
-          ? "Klasifikasi: Semua (Critical, Major, Minor)"
-          : selectedLabels.length === 0
-          ? "Klasifikasi: Tidak ada yang dipilih"
-          : "Klasifikasi: " + selectedLabels.join(" + ");
-
-      const rekap = {};
-      let totalKejadian = 0;
-
-      rawData.forEach(item => {
-        if (bulan && !(item.tanggal || "").startsWith(bulan)) return;
-        if (line !== "ALL" && item.line !== line) return;
-
-        const matchedDefects = (item.defects || []).filter(d => {
-          if (d.cls === "CRITICAL") return allowCritical;
-          if (d.cls === "MAJOR") return allowMajor;
-          if (d.cls === "MINOR") return allowMinor;
-          return allowCritical && allowMajor && allowMinor;
-        });
-
-        if (matchedDefects.length === 0) return;
-
-        if (cari) {
-          const reasonText = matchedDefects.map(d => d.reason).join(" ");
-          const hay = (item.nik + " " + item.nama + " " + reasonText).toLowerCase();
-          if (!hay.includes(cari)) return;
-        }
-
-        const key = item.nik + "__" + item.nama;
-        if (!rekap[key]) {
-          rekap[key] = { nik: item.nik, nama: item.nama, total: 0, reasons: {} };
-        }
-        rekap[key].total += 1;
-        totalKejadian += 1;
-
-        matchedDefects.forEach(d => {
-          rekap[key].reasons[d.reason] = (rekap[key].reasons[d.reason] || 0) + 1;
-        });
-      });
-
-      const ranking = Object.values(rekap).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
-
-      document.getElementById("statOperator").textContent = ranking.length;
-      document.getElementById("statTotal").textContent = totalKejadian;
-      document.getElementById("statTop").textContent = ranking.length ? ranking[0].nama + " (" + ranking[0].total + ")" : "-";
-      document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
-
-      const tbody = document.getElementById("rankingBody");
-      const colSpan = showDefect ? 5 : 4;
-      if (!ranking.length) {
-        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = ranking.map((row, idx) => {
-        const badgeClass = idx === 0
-          ? "bg-rose-100 text-rose-700"
-          : idx === 1
-          ? "bg-amber-100 text-amber-700"
-          : idx === 2
-          ? "bg-orange-100 text-orange-700"
-          : "bg-slate-100 text-slate-600";
-
-        let defectCell = "";
-        if (showDefect) {
-          const reasonBadges = Object.entries(row.reasons)
-            .sort((a, b) => b[1] - a[1])
-            .map(([rName, rCount]) =>
-              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 defect-tag">' +
-                rName + ' <b>(' + rCount + ')</b>' +
-              '</span>'
-            ).join("");
-          defectCell = '<td class="py-3 px-4">' + (reasonBadges || '<span class="text-xs text-slate-400">-</span>') + '</td>';
-        }
-
-        return (
-          '<tr class="hover:bg-slate-50 transition align-top">' +
-            '<td class="py-3 px-4 text-center">' +
-              '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold print-badge ' + badgeClass + '">' + (idx + 1) + '</span>' +
-            '</td>' +
-            '<td class="py-3 px-4 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">' + row.nik + '</td>' +
-            '<td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">' + row.nama + '</td>' +
-            defectCell +
-            '<td class="py-3 px-4 text-right font-bold text-blue-700 whitespace-nowrap">' + row.total + '</td>' +
-          '</tr>'
-        );
-      }).join("");
-    }
-  </script>
-</body>
-</html>
+      document.getElementById("filterBul
