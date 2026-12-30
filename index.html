@@ -214,7 +214,8 @@
             const defect = Number(row[keyDefect]) || 0;
 
             // Pecah multi-baris jika 1 sel berisi lebih dari 1 operator
-            rawNikNama.split(/?
+            rawNikNama.split(/
+?
 /).forEach(entry => {
               const clean = entry.trim();
               if (!clean || clean === "-") return;
