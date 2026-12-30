@@ -14,7 +14,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekap & Ranking Permakan QC</h1>
-          <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC untuk mengurutkan NIK, Nama, dan rincian Defect dari terbanyak sampai terendah</p>
+          <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC untuk mengurutkan NIK & Nama dari permakan terbanyak sampai terendah</p>
         </div>
         <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition print:hidden">
           Cetak / PDF
@@ -32,28 +32,45 @@
       </div>
     </div>
 
-    <!-- Filter -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end print:hidden">
-      <div class="flex-1">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
-        <input type="month" id="filterBulan" onchange="renderRanking()"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    <!-- Filter & Toggle Defect -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 space-y-3 print:hidden">
+      <!-- Pilihan Tampilkan / Sembunyikan Defect -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Tampilan Kolom Defect:</span>
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+          <button id="btnShowDefect" onclick="setShowDefect(true)"
+            class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm">
+            Tampilkan Defect
+          </button>
+          <button id="btnHideDefect" onclick="setShowDefect(false)"
+            class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+            Sembunyikan Defect
+          </button>
+        </div>
       </div>
-      <div class="flex-1">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Line</label>
-        <select id="filterLine" onchange="renderRanking()"
-          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="ALL">Semua Line</option>
-        </select>
+
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
+          <input type="month" id="filterBulan" onchange="renderRanking()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Line</label>
+          <select id="filterLine" onchange="renderRanking()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Semua Line</option>
+          </select>
+        </div>
+        <div class="flex-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nama / NIK / Defect</label>
+          <input type="text" id="filterCari" oninput="renderRanking()" placeholder="Ketik nama, NIK, atau defect..."
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <button onclick="resetFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+          Reset
+        </button>
       </div>
-      <div class="flex-1">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nama / NIK / Defect</label>
-        <input type="text" id="filterCari" oninput="renderRanking()" placeholder="Ketik nama, NIK, atau defect..."
-          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      </div>
-      <button onclick="resetFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
-        Reset
-      </button>
     </div>
 
     <!-- Kartu Ringkasan -->
@@ -74,7 +91,7 @@
 
     <!-- Tabel Ranking -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
         <h2 class="font-bold text-slate-800">Daftar Ranking Permakan (Terbanyak → Terendah)</h2>
         <span id="infoPeriode" class="text-xs font-medium text-slate-500">Belum ada data</span>
       </div>
@@ -85,7 +102,7 @@
               <th class="py-3 px-4 w-16 text-center">Rank</th>
               <th class="py-3 px-4 whitespace-nowrap">NIK</th>
               <th class="py-3 px-4 whitespace-nowrap">Nama Operator</th>
-              <th class="py-3 px-4">Rincian Defect</th>
+              <th id="thDefect" class="py-3 px-4">Rincian Defect</th>
               <th class="py-3 px-4 text-right whitespace-nowrap">Total Permakan</th>
             </tr>
           </thead>
@@ -103,6 +120,26 @@
 
   <script>
     let rawData = [];
+    let showDefect = true;
+
+    function setShowDefect(status) {
+      showDefect = status;
+      const btnShow = document.getElementById("btnShowDefect");
+      const btnHide = document.getElementById("btnHideDefect");
+      const thDefect = document.getElementById("thDefect");
+
+      if (showDefect) {
+        btnShow.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm";
+        btnHide.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        thDefect.style.display = "";
+      } else {
+        btnHide.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-white shadow-sm";
+        btnShow.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        thDefect.style.display = "none";
+      }
+
+      renderRanking();
+    }
 
     function resetFilter() {
       document.getElementById("filterBulan").value = "";
@@ -123,14 +160,12 @@
       });
     }
 
-    // Bersihkan awalan angka seperti "1. ", "2. " pada Defect Reason
     function cleanDefectName(name) {
       return String(name || "")
         .replace(/^\s*\d+\.\s*/, "")
         .trim();
     }
 
-    // Konversi serial date Excel (contoh: 46372) ke YYYY-MM-DD
     function parseExcelDate(val) {
       if (!val) return "";
       if (typeof val === "number") {
@@ -149,7 +184,6 @@
       return s;
     }
 
-    // Baca file Excel (.xlsx / .xls / .csv) langsung di browser
     function handleExcelUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -184,7 +218,6 @@
             const line = String(row[keyLine] || "").trim();
             const defectCount = Number(row[keyDefect]) || 1;
 
-            // Kumpulkan daftar defect dari baris ini & baris lanjutan yang Tanggal/NIK-nya kosong
             const defectList = [];
             const firstReason = cleanDefectName(row[keyReason]);
             if (firstReason && firstReason !== "-") defectList.push(firstReason);
@@ -198,7 +231,6 @@
               if (nextReason && nextReason !== "-") defectList.push(nextReason);
             }
 
-            // Pecah multi-baris jika 1 sel berisi lebih dari 1 operator
             const linesSplit = rawNikNama.split(String.fromCharCode(10));
             linesSplit.forEach(entry => {
               const clean = entry.replace(String.fromCharCode(13), "").trim();
@@ -259,7 +291,6 @@
         });
       });
 
-      // Urutkan dari terbanyak ke terendah
       const ranking = Object.values(rekap).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
 
       document.getElementById("statOperator").textContent = ranking.length;
@@ -268,8 +299,9 @@
       document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
 
       const tbody = document.getElementById("rankingBody");
+      const colSpan = showDefect ? 5 : 4;
       if (!ranking.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
         return;
       }
 
@@ -282,14 +314,17 @@
           ? "bg-orange-100 text-orange-700"
           : "bg-slate-100 text-slate-600";
 
-        // Urutkan nama defect dari yang paling sering muncul
-        const reasonBadges = Object.entries(row.reasons)
-          .sort((a, b) => b[1] - a[1])
-          .map(([rName, rCount]) =>
-            '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1">' +
-              rName + ' <b>(' + rCount + ')</b>' +
-            '</span>'
-          ).join("");
+        let defectCell = "";
+        if (showDefect) {
+          const reasonBadges = Object.entries(row.reasons)
+            .sort((a, b) => b[1] - a[1])
+            .map(([rName, rCount]) =>
+              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1">' +
+                rName + ' <b>(' + rCount + ')</b>' +
+              '</span>'
+            ).join("");
+          defectCell = '<td class="py-3 px-4">' + (reasonBadges || '<span class="text-xs text-slate-400">-</span>') + '</td>';
+        }
 
         return (
           '<tr class="hover:bg-slate-50 transition align-top">' +
@@ -298,7 +333,7 @@
             '</td>' +
             '<td class="py-3 px-4 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">' + row.nik + '</td>' +
             '<td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">' + row.nama + '</td>' +
-            '<td class="py-3 px-4">' + (reasonBadges || '<span class="text-xs text-slate-400">-</span>') + '</td>' +
+            defectCell +
             '<td class="py-3 px-4 text-right font-bold text-blue-700 whitespace-nowrap">' + row.total + '</td>' +
           '</tr>'
         );
