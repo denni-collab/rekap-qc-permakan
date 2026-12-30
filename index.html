@@ -14,30 +14,20 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekap & Ranking Permakan QC</h1>
-          <p class="text-sm text-slate-500 mt-0.5">Otomatis mengurutkan NIK & Nama dari permakan terbanyak sampai terendah</p>
+          <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC untuk mengurutkan NIK & Nama dari permakan terbanyak sampai terendah</p>
         </div>
         <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition print:hidden">
           Cetak / PDF
         </button>
       </div>
 
-      <!-- Sumber Data -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 pt-4 border-t border-slate-100 print:hidden">
-        <!-- Opsi 1: Google Spreadsheet -->
-        <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4">
-          <div class="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">1. Ambil dari Google Spreadsheet</div>
-          <button id="btnLoadSheet" onclick="loadFromSheet()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition">
-            Muat Data dari Spreadsheet
-          </button>
-          <p id="sheetStatus" class="text-xs text-blue-700/80 mt-2">Pastikan API_URL sudah diisi di dalam file index.html.</p>
-        </div>
-
-        <!-- Opsi 2: Upload Excel -->
-        <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-4">
-          <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">2. Atau Upload File Excel (.xlsx / .csv)</div>
+      <!-- Upload Excel -->
+      <div class="mt-5 pt-4 border-t border-slate-100 print:hidden">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+          <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Upload File Excel (.xlsx / .xls / .csv)</div>
           <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)"
-            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-          <p id="excelStatus" class="text-xs text-emerald-700/80 mt-2">Mendukung format file QC End Line (kolom Tanggal, Line, Defect, NIK - Nama).</p>
+            class="block w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+          <p id="excelStatus" class="text-xs text-emerald-700/90 mt-2">Mendukung format file QC End Line (kolom Tanggal, Line, Defect, NIK - Nama).</p>
         </div>
       </div>
     </div>
@@ -101,7 +91,7 @@
           <tbody id="rankingBody" class="divide-y divide-slate-100">
             <tr>
               <td colspan="4" class="py-10 px-4 text-center text-slate-400">
-                Klik <b>Muat Data dari Spreadsheet</b> atau upload file <b>.xlsx</b> di atas untuk menampilkan ranking.
+                Silakan upload file <b>.xlsx</b> dari departemen QC di atas untuk menampilkan ranking otomatis.
               </td>
             </tr>
           </tbody>
@@ -111,11 +101,6 @@
   </div>
 
   <script>
-    // ==============================================================
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) APPS SCRIPT
-    // ==============================================================
-    const API_URL = "TEMPEL_URL_APPS_SCRIPT_ANDA_DISINI";
-
     let rawData = [];
 
     function resetFilter() {
@@ -137,31 +122,6 @@
       });
     }
 
-    // Ambil data dari Google Apps Script
-    async function loadFromSheet() {
-      const status = document.getElementById("sheetStatus");
-      if (!API_URL || API_URL.includes("TEMPEL_URL")) {
-        status.textContent = "Isi dulu API_URL di dalam index.html dengan URL /exec dari Apps Script.";
-        status.className = "text-xs text-rose-600 font-medium mt-2";
-        return;
-      }
-
-      status.textContent = "Memuat data dari Google Spreadsheet...";
-      status.className = "text-xs text-blue-700 mt-2";
-      try {
-        const res = await fetch(API_URL);
-        const json = await res.json();
-        rawData = json.data || [];
-        updateLineOptions();
-        renderRanking();
-        status.textContent = `Berhasil memuat ${rawData.length} catatan operator dari Spreadsheet.`;
-        status.className = "text-xs text-emerald-700 font-medium mt-2";
-      } catch (err) {
-        status.textContent = "Gagal memuat data. Cek kembali URL Apps Script dan akses 'Anyone'.";
-        status.className = "text-xs text-rose-600 font-medium mt-2";
-      }
-    }
-
     // Konversi serial date Excel (contoh: 46372) ke YYYY-MM-DD
     function parseExcelDate(val) {
       if (!val) return "";
@@ -181,13 +141,14 @@
       return s;
     }
 
-    // Baca file Excel (.xlsx / .csv) langsung di browser
+    // Baca file Excel (.xlsx / .xls / .csv) langsung di browser
     function handleExcelUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const status = document.getElementById("excelStatus");
       status.textContent = "Membaca file " + file.name + "...";
+      status.className = "text-xs text-blue-700 font-medium mt-2";
 
       const reader = new FileReader();
       reader.onload = function(e) {
@@ -200,11 +161,11 @@
 
           const parsed = [];
           rows.forEach(row => {
-            // Cari kolom NIK - Nama secara fleksibel
-            const keyNikNama = Object.keys(row).find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
-            const keyTanggal = Object.keys(row).find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
-            const keyLine = Object.keys(row).find(k => k.toLowerCase().includes("line")) || "Line";
-            const keyDefect = Object.keys(row).find(k => k.toLowerCase().trim() === "defect") || "Defect";
+            const keys = Object.keys(row);
+            const keyNikNama = keys.find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
+            const keyTanggal = keys.find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
+            const keyLine = keys.find(k => k.toLowerCase().includes("line")) || "Line";
+            const keyDefect = keys.find(k => k.toLowerCase().trim() === "defect") || "Defect";
 
             const rawNikNama = String(row[keyNikNama] || "").trim();
             if (!rawNikNama || rawNikNama === "-") return;
@@ -213,26 +174,26 @@
             const line = String(row[keyLine] || "").trim();
             const defect = Number(row[keyDefect]) || 0;
 
-            // Pecah multi-baris jika 1 sel berisi lebih dari 1 operator
-            rawNikNama.split(/
-?
-/).forEach(entry => {
-              const clean = entry.trim();
+            // Pecah multi-baris secara aman tanpa merusak regex
+            const linesSplit = rawNikNama.split(String.fromCharCode(10));
+            linesSplit.forEach(entry => {
+              const clean = entry.replace(String.fromCharCode(13), "").trim();
               if (!clean || clean === "-") return;
               const parts = clean.split(" - ");
               const nik = (parts[0] || "").trim();
               const nama = (parts.slice(1).join(" - ") || clean).trim();
-              parsed.push({ tanggal: tgl, line, defect, nik, nama });
+              parsed.push({ tanggal: tgl, line: line, defect: defect, nik: nik, nama: nama });
             });
           });
 
           rawData = parsed;
           updateLineOptions();
           renderRanking();
-          status.textContent = `Selesai! ${parsed.length} catatan permakan terbaca dari "${sheetName}".`;
+          status.textContent = "Selesai! " + parsed.length + " catatan permakan terbaca dari \"" + sheetName + "\".";
           status.className = "text-xs text-emerald-700 font-medium mt-2";
         } catch (err) {
-          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .csv.";
+          console.error(err);
+          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
           status.className = "text-xs text-rose-600 font-medium mt-2";
         }
       };
@@ -248,7 +209,7 @@
         if (bulan && !(item.tanggal || "").startsWith(bulan)) return false;
         if (line !== "ALL" && item.line !== line) return false;
         if (cari) {
-          const hay = `${item.nik} ${item.nama}`.toLowerCase();
+          const hay = (item.nik + " " + item.nama).toLowerCase();
           if (!hay.includes(cari)) return false;
         }
         return true;
@@ -256,7 +217,7 @@
 
       const rekap = {};
       filtered.forEach(item => {
-        const key = `${item.nik}__${item.nama}`;
+        const key = item.nik + "__" + item.nama;
         if (!rekap[key]) {
           rekap[key] = { nik: item.nik, nama: item.nama, total: 0 };
         }
@@ -268,8 +229,8 @@
 
       document.getElementById("statOperator").textContent = ranking.length;
       document.getElementById("statTotal").textContent = filtered.length;
-      document.getElementById("statTop").textContent = ranking.length ? `${ranking[0].nama} (${ranking[0].total})` : "-";
-      document.getElementById("infoPeriode").textContent = bulan ? `Periode: ${bulan}` : "Semua periode";
+      document.getElementById("statTop").textContent = ranking.length ? ranking[0].nama + " (" + ranking[0].total + ")" : "-";
+      document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
 
       const tbody = document.getElementById("rankingBody");
       if (!ranking.length) {
@@ -286,18 +247,19 @@
           ? "bg-orange-100 text-orange-700"
           : "bg-slate-100 text-slate-600";
 
-        return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 text-center">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${badgeClass}">${idx + 1}</span>
-            </td>
-            <td class="py-3 px-4 font-mono text-xs sm:text-sm text-slate-600">${row.nik}</td>
-            <td class="py-3 px-4 font-medium text-slate-900">${row.nama}</td>
-            <td class="py-3 px-4 text-right font-bold text-blue-700">${row.total}</td>
-          </tr>
-        `;
+        return (
+          '<tr class="hover:bg-slate-50 transition">' +
+            '<td class="py-3 px-4 text-center">' +
+              '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ' + badgeClass + '">' + (idx + 1) + '</span>' +
+            '</td>' +
+            '<td class="py-3 px-4 font-mono text-xs sm:text-sm text-slate-600">' + row.nik + '</td>' +
+            '<td class="py-3 px-4 font-medium text-slate-900">' + row.nama + '</td>' +
+            '<td class="py-3 px-4 text-right font-bold text-blue-700">' + row.total + '</td>' +
+          '</tr>'
+        );
       }).join("");
     }
   </script>
 </body>
 </html>
+```[cite: 7]
