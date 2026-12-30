@@ -6,9 +6,70 @@
   <title>Rekap & Ranking Permakan QC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    @media print {
+      @page {
+        margin: 8mm;
+      }
+      body {
+        background: #fff !important;
+        font-size: 11px !important;
+      }
+      .print-wrap {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-stats {
+        gap: 6px !important;
+        margin-bottom: 8px !important;
+      }
+      .print-stats > div {
+        padding: 6px 10px !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+      }
+      .print-stats .stat-val {
+        font-size: 14px !important;
+        margin-top: 2px !important;
+      }
+      .print-table-box {
+        border-radius: 6px !important;
+        box-shadow: none !important;
+      }
+      .print-table-header {
+        padding: 6px 10px !important;
+      }
+      table {
+        font-size: 10.5px !important;
+      }
+      th, td {
+        padding: 3px 6px !important;
+        line-height: 1.25 !important;
+      }
+      .print-badge {
+        width: auto !important;
+        height: auto !important;
+        background: transparent !important;
+        color: #1e293b !important;
+        padding: 0 !important;
+        font-size: 10.5px !important;
+      }
+      .defect-tag {
+        font-size: 9.5px !important;
+        padding: 1px 4px !important;
+        margin: 0 2px 2px 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
-  <div class="max-w-6xl mx-auto px-4 py-6">
+  <div class="max-w-6xl mx-auto px-4 py-6 print-wrap">
     <!-- Header (otomatis disembunyikan saat Print / PDF) -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5 print:hidden">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -83,24 +144,24 @@
     </div>
 
     <!-- Kartu Ringkasan -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5 print-stats">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <div class="text-xs text-slate-500">Total Operator Terlibat</div>
-        <div id="statOperator" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        <div id="statOperator" class="text-2xl font-bold text-slate-900 mt-1 stat-val">0</div>
       </div>
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
         <div class="text-xs text-slate-500">Total Kejadian Permakan</div>
-        <div id="statTotal" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+        <div id="statTotal" class="text-2xl font-bold text-blue-600 mt-1 stat-val">0</div>
       </div>
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 col-span-2 sm:col-span-1">
         <div class="text-xs text-slate-500">Peringkat #1 Terbanyak</div>
-        <div id="statTop" class="text-sm font-bold text-rose-600 mt-1.5 truncate">-</div>
+        <div id="statTop" class="text-sm font-bold text-rose-600 mt-1.5 truncate stat-val">-</div>
       </div>
     </div>
 
     <!-- Tabel Ranking -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-table-box">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 print-table-header">
         <h2 id="judulTabel" class="font-bold text-slate-800">Daftar Ranking Permakan (Terbanyak → Terendah)</h2>
         <span id="infoPeriode" class="text-xs font-medium text-slate-500">Belum ada data</span>
       </div>
@@ -108,7 +169,7 @@
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
             <tr>
-              <th class="py-3 px-4 w-16 text-center">Rank</th>
+              <th class="py-3 px-4 w-12 text-center">No</th>
               <th class="py-3 px-4 whitespace-nowrap">NIK</th>
               <th class="py-3 px-4 whitespace-nowrap">Nama Operator</th>
               <th id="thDefect" class="py-3 px-4">Rincian Defect</th>
@@ -351,7 +412,7 @@
           const reasonBadges = Object.entries(row.reasons)
             .sort((a, b) => b[1] - a[1])
             .map(([rName, rCount]) =>
-              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1">' +
+              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 defect-tag">' +
                 rName + ' <b>(' + rCount + ')</b>' +
               '</span>'
             ).join("");
@@ -361,7 +422,7 @@
         return (
           '<tr class="hover:bg-slate-50 transition align-top">' +
             '<td class="py-3 px-4 text-center">' +
-              '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ' + badgeClass + '">' + (idx + 1) + '</span>' +
+              '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold print-badge ' + badgeClass + '">' + (idx + 1) + '</span>' +
             '</td>' +
             '<td class="py-3 px-4 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">' + row.nik + '</td>' +
             '<td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">' + row.nama + '</td>' +
