@@ -89,25 +89,51 @@
           <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Upload File Excel (.xlsx / .xls / .csv)</div>
           <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)"
             class="block w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-          <p id="excelStatus" class="text-xs text-emerald-700/90 mt-2">Mendukung format file QC End Line (kolom Tanggal, Line, Defect, Defect Reason, NIK - Nama).</p>
+          <p id="excelStatus" class="text-xs text-emerald-700/90 mt-2">Mendukung format file QC End Line (kolom Tanggal, Line, Defect, Defect Reason, Defect Clasification, NIK - Nama).</p>
         </div>
       </div>
     </div>
 
-    <!-- Filter & Toggle Defect -->
+    <!-- Filter & Tombol -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 space-y-3 print:hidden">
-      <!-- Pilihan Tampilkan / Sembunyikan Defect -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-        <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Tampilan Kolom Defect:</span>
-        <div class="inline-flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
-          <button id="btnShowDefect" onclick="setShowDefect(true)"
-            class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm">
-            Tampilkan Defect
-          </button>
-          <button id="btnHideDefect" onclick="setShowDefect(false)"
-            class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
-            Sembunyikan Defect
-          </button>
+      <!-- Baris Atas: Toggle Kolom Defect + Tombol Klasifikasi -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <!-- Tampilkan / Sembunyikan Defect -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Kolom Defect:</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+            <button id="btnShowDefect" onclick="setShowDefect(true)"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm">
+              Tampilkan Defect
+            </button>
+            <button id="btnHideDefect" onclick="setShowDefect(false)"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+              Sembunyikan Defect
+            </button>
+          </div>
+        </div>
+
+        <!-- Tombol Terpisah: Critical / Major / Minor / Semua -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Klasifikasi:</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnCritical" onclick="toggleClass('CRITICAL')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm">
+              Critical
+            </button>
+            <button id="btnMajor" onclick="toggleClass('MAJOR')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm">
+              Major
+            </button>
+            <button id="btnMinor" onclick="toggleClass('MINOR')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm">
+              Minor
+            </button>
+            <button id="btnAllClass" onclick="selectAllClasses()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">
+              Semua
+            </button>
+          </div>
         </div>
       </div>
 
@@ -163,7 +189,10 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-table-box">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 print-table-header">
         <h2 id="judulTabel" class="font-bold text-slate-800">Daftar Ranking Permakan (Terbanyak → Terendah)</h2>
-        <span id="infoPeriode" class="text-xs font-medium text-slate-500">Belum ada data</span>
+        <div class="text-right">
+          <div id="infoKlasifikasi" class="text-xs font-semibold text-blue-700">Klasifikasi: Semua (Critical, Major, Minor)</div>
+          <div id="infoPeriode" class="text-xs font-medium text-slate-500">Belum ada data</div>
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
@@ -191,6 +220,43 @@
   <script>
     let rawData = [];
     let showDefect = true;
+    const activeClasses = {
+      CRITICAL: true,
+      MAJOR: true,
+      MINOR: true
+    };
+
+    function updateClassButtons() {
+      const btnCrit = document.getElementById("btnCritical");
+      const btnMaj = document.getElementById("btnMajor");
+      const btnMin = document.getElementById("btnMinor");
+
+      btnCrit.className = activeClasses.CRITICAL
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-300";
+
+      btnMaj.className = activeClasses.MAJOR
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-amber-600 hover:border-amber-300";
+
+      btnMin.className = activeClasses.MINOR
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:border-slate-400";
+    }
+
+    function toggleClass(cls) {
+      activeClasses[cls] = !activeClasses[cls];
+      updateClassButtons();
+      renderRanking();
+    }
+
+    function selectAllClasses() {
+      activeClasses.CRITICAL = true;
+      activeClasses.MAJOR = true;
+      activeClasses.MINOR = true;
+      updateClassButtons();
+      renderRanking();
+    }
 
     function updateJudulLine() {
       const namaLine = document.getElementById("inputJudulLine").value.trim();
@@ -220,12 +286,12 @@
       const thDefect = document.getElementById("thDefect");
 
       if (showDefect) {
-        btnShow.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm";
-        btnHide.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm";
+        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
         thDefect.style.display = "";
       } else {
-        btnHide.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-slate-800 text-white shadow-sm";
-        btnShow.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-white shadow-sm";
+        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
         thDefect.style.display = "none";
       }
 
@@ -237,8 +303,8 @@
       document.getElementById("filterBulan").value = "";
       document.getElementById("filterLine").value = "ALL";
       document.getElementById("filterCari").value = "";
+      selectAllClasses();
       updateJudulLine();
-      renderRanking();
     }
 
     function updateLineOptions() {
@@ -253,10 +319,18 @@
       });
     }
 
-    function cleanDefectName(name) {
-      return String(name || "")
+    function cleanText(val) {
+      return String(val || "")
         .replace(/^\s*\d+\.\s*/, "")
         .trim();
+    }
+
+    function normalizeClass(val) {
+      const s = cleanText(val).toLowerCase();
+      if (s.includes("crit")) return "CRITICAL";
+      if (s.includes("maj")) return "MAJOR";
+      if (s.includes("min")) return "MINOR";
+      return "OTHER";
     }
 
     function parseExcelDate(val) {
@@ -301,27 +375,32 @@
             const keyNikNama = keys.find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
             const keyTanggal = keys.find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
             const keyLine = keys.find(k => k.toLowerCase().includes("line")) || "Line";
-            const keyDefect = keys.find(k => k.toLowerCase().trim() === "defect") || "Defect";
             const keyReason = keys.find(k => k.toLowerCase().includes("defect reason")) || "Defect Reason";
+            const keyClass = keys.find(k => k.toLowerCase().includes("clasif") || k.toLowerCase().includes("classif")) || "Defect Clasification";
 
             const rawNikNama = String(row[keyNikNama] || "").trim();
             if (!rawNikNama || rawNikNama === "-") continue;
 
             const tgl = parseExcelDate(row[keyTanggal]);
             const line = String(row[keyLine] || "").trim();
-            const defectCount = Number(row[keyDefect]) || 1;
 
-            const defectList = [];
-            const firstReason = cleanDefectName(row[keyReason]);
-            if (firstReason && firstReason !== "-") defectList.push(firstReason);
+            const defectItems = [];
+            const firstReason = cleanText(row[keyReason]);
+            const firstClass = normalizeClass(row[keyClass]);
+            if (firstReason && firstReason !== "-") {
+              defectItems.push({ reason: firstReason, cls: firstClass });
+            }
 
             for (let j = i + 1; j < rows.length; j++) {
               const nextRow = rows[j];
               const nextTgl = String(nextRow[keyTanggal] || "").trim();
               const nextNik = String(nextRow[keyNikNama] || "").trim();
               if (nextTgl !== "" || nextNik !== "") break;
-              const nextReason = cleanDefectName(nextRow[keyReason]);
-              if (nextReason && nextReason !== "-") defectList.push(nextReason);
+              const nextReason = cleanText(nextRow[keyReason]);
+              const nextClass = normalizeClass(nextRow[keyClass]);
+              if (nextReason && nextReason !== "-") {
+                defectItems.push({ reason: nextReason, cls: nextClass });
+              }
             }
 
             const linesSplit = rawNikNama.split(String.fromCharCode(10));
@@ -334,8 +413,7 @@
               parsed.push({
                 tanggal: tgl,
                 line: line,
-                defect: defectCount,
-                reasons: defectList,
+                defects: defectItems,
                 nik: nik,
                 nama: nama
               });
@@ -345,7 +423,7 @@
           rawData = parsed;
           updateLineOptions();
           renderRanking();
-          status.textContent = "Selesai! " + parsed.length + " catatan permakan terbaca dari \"" + sheetName + "\".";
+          status.textContent = "Selesai! " + parsed.length + " catatan operator terbaca dari \"" + sheetName + "\".";
           status.className = "text-xs text-emerald-700 font-medium mt-2";
         } catch (err) {
           console.error(err);
@@ -361,33 +439,59 @@
       const line = document.getElementById("filterLine").value;
       const cari = document.getElementById("filterCari").value.trim().toLowerCase();
 
-      const filtered = rawData.filter(item => {
-        if (bulan && !(item.tanggal || "").startsWith(bulan)) return false;
-        if (line !== "ALL" && item.line !== line) return false;
-        if (cari) {
-          const reasonText = (item.reasons || []).join(" ");
-          const hay = (item.nik + " " + item.nama + " " + reasonText).toLowerCase();
-          if (!hay.includes(cari)) return false;
-        }
-        return true;
-      });
+      const allowCritical = activeClasses.CRITICAL;
+      const allowMajor = activeClasses.MAJOR;
+      const allowMinor = activeClasses.MINOR;
+
+      const selectedLabels = [];
+      if (allowCritical) selectedLabels.push("Critical");
+      if (allowMajor) selectedLabels.push("Major");
+      if (allowMinor) selectedLabels.push("Minor");
+      document.getElementById("infoKlasifikasi").textContent =
+        selectedLabels.length === 3
+          ? "Klasifikasi: Semua (Critical, Major, Minor)"
+          : selectedLabels.length === 0
+          ? "Klasifikasi: Tidak ada yang dipilih"
+          : "Klasifikasi: " + selectedLabels.join(" + ");
 
       const rekap = {};
-      filtered.forEach(item => {
+      let totalKejadian = 0;
+
+      rawData.forEach(item => {
+        if (bulan && !(item.tanggal || "").startsWith(bulan)) return;
+        if (line !== "ALL" && item.line !== line) return;
+
+        const matchedDefects = (item.defects || []).filter(d => {
+          if (d.cls === "CRITICAL") return allowCritical;
+          if (d.cls === "MAJOR") return allowMajor;
+          if (d.cls === "MINOR") return allowMinor;
+          return allowCritical && allowMajor && allowMinor;
+        });
+
+        if (matchedDefects.length === 0) return;
+
+        if (cari) {
+          const reasonText = matchedDefects.map(d => d.reason).join(" ");
+          const hay = (item.nik + " " + item.nama + " " + reasonText).toLowerCase();
+          if (!hay.includes(cari)) return;
+        }
+
         const key = item.nik + "__" + item.nama;
         if (!rekap[key]) {
           rekap[key] = { nik: item.nik, nama: item.nama, total: 0, reasons: {} };
         }
         rekap[key].total += 1;
-        (item.reasons || []).forEach(r => {
-          rekap[key].reasons[r] = (rekap[key].reasons[r] || 0) + 1;
+        totalKejadian += 1;
+
+        matchedDefects.forEach(d => {
+          rekap[key].reasons[d.reason] = (rekap[key].reasons[d.reason] || 0) + 1;
         });
       });
 
       const ranking = Object.values(rekap).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
 
       document.getElementById("statOperator").textContent = ranking.length;
-      document.getElementById("statTotal").textContent = filtered.length;
+      document.getElementById("statTotal").textContent = totalKejadian;
       document.getElementById("statTop").textContent = ranking.length ? ranking[0].nama + " (" + ranking[0].total + ")" : "-";
       document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
 
