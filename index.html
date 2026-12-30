@@ -9,20 +9,21 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
   <div class="max-w-6xl mx-auto px-4 py-6">
-    <!-- Header -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5">
+    <!-- Header (otomatis disembunyikan saat Print / PDF) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5 print:hidden">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekap & Ranking Permakan QC</h1>
+          <h1 id="judulLaporan" class="text-xl sm:text-2xl font-bold text-slate-900">Rekap & Ranking Permakan QC</h1>
+          <p id="subjudulLine" class="text-sm font-semibold text-blue-700 mt-0.5 hidden"></p>
           <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC untuk mengurutkan NIK & Nama dari permakan terbanyak sampai terendah</p>
         </div>
-        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition print:hidden">
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
           Cetak / PDF
         </button>
       </div>
 
       <!-- Upload Excel -->
-      <div class="mt-5 pt-4 border-t border-slate-100 print:hidden">
+      <div class="mt-5 pt-4 border-t border-slate-100">
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
           <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Upload File Excel (.xlsx / .xls / .csv)</div>
           <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)"
@@ -49,27 +50,35 @@
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-        <div class="flex-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <!-- Input Manual Nama Line untuk Judul Cetak -->
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Line (Judul Cetak)</label>
+          <input type="text" id="inputJudulLine" oninput="updateJudulLine()" placeholder="Contoh: Line A"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="lg:col-span-1">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
           <input type="month" id="filterBulan" onchange="renderRanking()"
             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div class="flex-1">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Line</label>
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Line (dari Excel)</label>
           <select id="filterLine" onchange="renderRanking()"
             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="ALL">Semua Line</option>
           </select>
         </div>
-        <div class="flex-1">
+        <div class="lg:col-span-1">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nama / NIK / Defect</label>
           <input type="text" id="filterCari" oninput="renderRanking()" placeholder="Ketik nama, NIK, atau defect..."
             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <button onclick="resetFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
-          Reset
-        </button>
+        <div class="lg:col-span-1">
+          <button onclick="resetFilter()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+            Reset
+          </button>
+        </div>
       </div>
     </div>
 
@@ -92,7 +101,7 @@
     <!-- Tabel Ranking -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
-        <h2 class="font-bold text-slate-800">Daftar Ranking Permakan (Terbanyak → Terendah)</h2>
+        <h2 id="judulTabel" class="font-bold text-slate-800">Daftar Ranking Permakan (Terbanyak → Terendah)</h2>
         <span id="infoPeriode" class="text-xs font-medium text-slate-500">Belum ada data</span>
       </div>
       <div class="overflow-x-auto">
@@ -122,6 +131,27 @@
     let rawData = [];
     let showDefect = true;
 
+    function updateJudulLine() {
+      const namaLine = document.getElementById("inputJudulLine").value.trim();
+      const judulLaporan = document.getElementById("judulLaporan");
+      const subjudulLine = document.getElementById("subjudulLine");
+      const judulTabel = document.getElementById("judulTabel");
+
+      if (namaLine) {
+        judulLaporan.textContent = "Rekap & Ranking Permakan QC — " + namaLine;
+        subjudulLine.textContent = "Line: " + namaLine;
+        subjudulLine.classList.remove("hidden");
+        judulTabel.textContent = "Daftar Ranking Permakan (" + namaLine + ")";
+        document.title = "Rekap Permakan QC - " + namaLine;
+      } else {
+        judulLaporan.textContent = "Rekap & Ranking Permakan QC";
+        subjudulLine.textContent = "";
+        subjudulLine.classList.add("hidden");
+        judulTabel.textContent = "Daftar Ranking Permakan (Terbanyak → Terendah)";
+        document.title = "Rekap & Ranking Permakan QC";
+      }
+    }
+
     function setShowDefect(status) {
       showDefect = status;
       const btnShow = document.getElementById("btnShowDefect");
@@ -142,9 +172,11 @@
     }
 
     function resetFilter() {
+      document.getElementById("inputJudulLine").value = "";
       document.getElementById("filterBulan").value = "";
       document.getElementById("filterLine").value = "ALL";
       document.getElementById("filterCari").value = "";
+      updateJudulLine();
       renderRanking();
     }
 
