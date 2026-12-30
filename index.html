@@ -79,3 +79,508 @@
       .defect-tag {
         font-size: 8.5px !important;
         padding: 0px 3px !important;
+        margin: 0 2px 1px 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+        line-height: 1.15 !important;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-6 print-wrap">
+    <!-- Header (otomatis disembunyikan saat Print / PDF) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5 print:hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 id="judulLaporan" class="text-xl sm:text-2xl font-bold text-slate-900">Rekap & Ranking Permakan QC</h1>
+          <p id="subjudulLine" class="text-sm font-semibold text-blue-700 mt-0.5 hidden"></p>
+          <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC, lalu klik tombol Run untuk mengurutkan NIK & Nama</p>
+        </div>
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+          Cetak / PDF
+        </button>
+      </div>
+
+      <!-- Upload Excel + Tombol Run -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+          <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Upload File Excel (.xlsx / .xls / .csv)</div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="onFileSelected(event)"
+              class="flex-1 block w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
+            <button id="btnRun" onclick="runExcelProcess()" disabled
+              class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-2.5 rounded-lg transition shadow-sm whitespace-nowrap">
+              Run / Proses Data
+            </button>
+          </div>
+          <p id="excelStatus" class="text-xs text-emerald-700/90 mt-2">Pilih file QC End Line terlebih dahulu, lalu klik tombol <b>Run / Proses Data</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Tombol -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 space-y-3 print:hidden">
+      <!-- Baris Atas: Toggle Kolom Defect + Tombol Klasifikasi -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <!-- Tampilkan / Sembunyikan Defect -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Kolom Defect:</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+            <button id="btnShowDefect" onclick="setShowDefect(true)"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm">
+              Tampilkan Defect
+            </button>
+            <button id="btnHideDefect" onclick="setShowDefect(false)"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+              Sembunyikan Defect
+            </button>
+          </div>
+        </div>
+
+        <!-- Tombol Terpisah: Critical / Major / Minor / Semua -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Klasifikasi:</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnCritical" onclick="toggleClass('CRITICAL')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm">
+              Critical
+            </button>
+            <button id="btnMajor" onclick="toggleClass('MAJOR')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm">
+              Major
+            </button>
+            <button id="btnMinor" onclick="toggleClass('MINOR')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm">
+              Minor
+            </button>
+            <button id="btnAllClass" onclick="selectAllClasses()"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">
+              Semua
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <!-- Input Manual Nama Line untuk Judul Cetak -->
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Line (Judul Cetak)</label>
+          <input type="text" id="inputJudulLine" oninput="updateJudulLine()" placeholder="Contoh: Line A"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Bulan</label>
+          <input type="month" id="filterBulan" onchange="renderRanking()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Line (dari Excel)</label>
+          <select id="filterLine" onchange="renderRanking()"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Semua Line</option>
+          </select>
+        </div>
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Cari Nama / NIK / Defect</label>
+          <input type="text" id="filterCari" oninput="renderRanking()" placeholder="Ketik nama, NIK, atau defect..."
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="lg:col-span-1">
+          <button onclick="resetFilter()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kartu Ringkasan (Satu Baris) -->
+    <div class="flex flex-col sm:flex-row gap-3 mb-4 print-stats">
+      <!-- Kartu 1: Daftar Ranking Permakan + Nama Line -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 sm:flex-[2] flex flex-col justify-center print-card-1">
+        <div id="judulKartuUtama" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight print-title-line">
+          Daftar Ranking Permakan
+        </div>
+        <div id="infoPeriode" class="text-xs font-medium text-slate-500 mt-1 stat-label">Semua periode</div>
+      </div>
+
+      <!-- Kartu 2: Total Permakan -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 flex flex-col justify-center print-card-2">
+        <div class="text-xs text-slate-500 stat-label">Total Permakan</div>
+        <div id="statTotal" class="text-2xl font-bold text-blue-600 mt-0.5 stat-val">0</div>
+      </div>
+
+      <!-- Kartu 3: Klasifikasi -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 sm:flex-[1.2] flex flex-col justify-center print-card-3">
+        <div class="text-xs text-slate-500 stat-label">Klasifikasi</div>
+        <div id="infoKlasifikasi" class="text-sm sm:text-base font-bold text-rose-600 mt-0.5 stat-val">Critical, Major, Minor</div>
+      </div>
+    </div>
+
+    <!-- Tabel Ranking -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-table-box">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-4 w-12 text-center">No</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">NIK</th>
+              <th class="py-2.5 px-4 whitespace-nowrap">Nama Operator</th>
+              <th id="thDefect" class="py-2.5 px-4">Rincian Defect</th>
+              <th class="py-2.5 px-4 text-right whitespace-nowrap">Total Permakan</th>
+            </tr>
+          </thead>
+          <tbody id="rankingBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="5" class="py-10 px-4 text-center text-slate-400">
+                Pilih file <b>.xlsx</b> di atas lalu klik tombol <b>Run / Proses Data</b> untuk menampilkan ranking.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rawData = [];
+    let selectedFile = null;
+    let showDefect = true;
+    const activeClasses = {
+      CRITICAL: true,
+      MAJOR: true,
+      MINOR: true
+    };
+
+    function updateClassButtons() {
+      const btnCrit = document.getElementById("btnCritical");
+      const btnMaj = document.getElementById("btnMajor");
+      const btnMin = document.getElementById("btnMinor");
+
+      btnCrit.className = activeClasses.CRITICAL
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-300";
+
+      btnMaj.className = activeClasses.MAJOR
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-amber-600 hover:border-amber-300";
+
+      btnMin.className = activeClasses.MINOR
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:border-slate-400";
+    }
+
+    function toggleClass(cls) {
+      activeClasses[cls] = !activeClasses[cls];
+      updateClassButtons();
+      renderRanking();
+    }
+
+    function selectAllClasses() {
+      activeClasses.CRITICAL = true;
+      activeClasses.MAJOR = true;
+      activeClasses.MINOR = true;
+      updateClassButtons();
+      renderRanking();
+    }
+
+    function updateJudulLine() {
+      const namaLine = document.getElementById("inputJudulLine").value.trim();
+      const judulLaporan = document.getElementById("judulLaporan");
+      const subjudulLine = document.getElementById("subjudulLine");
+      const judulKartuUtama = document.getElementById("judulKartuUtama");
+
+      if (namaLine) {
+        judulLaporan.textContent = "Rekap & Ranking Permakan QC — " + namaLine;
+        subjudulLine.textContent = "Line: " + namaLine;
+        subjudulLine.classList.remove("hidden");
+        judulKartuUtama.textContent = "Daftar Ranking Permakan " + namaLine;
+        document.title = "Rekap Permakan QC - " + namaLine;
+      } else {
+        judulLaporan.textContent = "Rekap & Ranking Permakan QC";
+        subjudulLine.textContent = "";
+        subjudulLine.classList.add("hidden");
+        judulKartuUtama.textContent = "Daftar Ranking Permakan";
+        document.title = "Rekap & Ranking Permakan QC";
+      }
+    }
+
+    function setShowDefect(status) {
+      showDefect = status;
+      const btnShow = document.getElementById("btnShowDefect");
+      const btnHide = document.getElementById("btnHideDefect");
+      const thDefect = document.getElementById("thDefect");
+
+      if (showDefect) {
+        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm";
+        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
+        thDefect.style.display = "";
+      } else {
+        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-white shadow-sm";
+        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
+        thDefect.style.display = "none";
+      }
+
+      renderRanking();
+    }
+
+    function resetFilter() {
+      document.getElementById("inputJudulLine").value = "";
+      document.getElementById("filterBulan").value = "";
+      document.getElementById("filterLine").value = "ALL";
+      document.getElementById("filterCari").value = "";
+      selectAllClasses();
+      updateJudulLine();
+    }
+
+    function updateLineOptions() {
+      const select = document.getElementById("filterLine");
+      const lines = [...new Set(rawData.map(d => d.line).filter(Boolean))].sort();
+      select.innerHTML = '<option value="ALL">Semua Line</option>';
+      lines.forEach(line => {
+        const opt = document.createElement("option");
+        opt.value = line;
+        opt.textContent = line;
+        select.appendChild(opt);
+      });
+    }
+
+    function cleanText(val) {
+      return String(val || "")
+        .replace(/^\s*\d+\.\s*/, "")
+        .trim();
+    }
+
+    function normalizeClass(val) {
+      const s = cleanText(val).toLowerCase();
+      if (s.includes("crit")) return "CRITICAL";
+      if (s.includes("maj")) return "MAJOR";
+      if (s.includes("min")) return "MINOR";
+      return "OTHER";
+    }
+
+    function parseExcelDate(val) {
+      if (!val) return "";
+      if (typeof val === "number") {
+        const epoch = new Date(Date.UTC(1899, 11, 30));
+        const d = new Date(epoch.getTime() + val * 86400000);
+        return d.toISOString().slice(0, 10);
+      }
+      if (val instanceof Date && !isNaN(val)) {
+        return val.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      const parsed = new Date(s);
+      if (!isNaN(parsed) && s.length >= 8) {
+        return parsed.toISOString().slice(0, 10);
+      }
+      return s;
+    }
+
+    // Saat file dipilih, JANGAN otomatis proses — aktifkan tombol Run saja
+    function onFileSelected(event) {
+      const file = event.target.files[0];
+      const status = document.getElementById("excelStatus");
+      const btnRun = document.getElementById("btnRun");
+
+      if (!file) {
+        selectedFile = null;
+        btnRun.disabled = true;
+        status.textContent = "Pilih file QC End Line terlebih dahulu, lalu klik tombol Run / Proses Data.";
+        status.className = "text-xs text-emerald-700/90 mt-2";
+        return;
+      }
+
+      selectedFile = file;
+      btnRun.disabled = false;
+      status.innerHTML = 'File siap diproses: <b>' + file.name + '</b>. Pastikan file sudah benar, lalu klik <b>Run / Proses Data</b>.';
+      status.className = "text-xs text-blue-700 font-medium mt-2";
+    }
+
+    // Jalankan pembacaan file hanya saat tombol Run diklik
+    function runExcelProcess() {
+      if (!selectedFile) return;
+
+      const status = document.getElementById("excelStatus");
+      status.textContent = "Memproses file " + selectedFile.name + "...";
+      status.className = "text-xs text-blue-700 font-medium mt-2";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheetName = workbook.SheetNames.includes("Data QC") ? "Data QC" : workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+          const parsed = [];
+          for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const keys = Object.keys(row);
+            const keyNikNama = keys.find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
+            const keyTanggal = keys.find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
+            const keyLine = keys.find(k => k.toLowerCase().includes("line")) || "Line";
+            const keyReason = keys.find(k => k.toLowerCase().includes("defect reason")) || "Defect Reason";
+            const keyClass = keys.find(k => k.toLowerCase().includes("clasif") || k.toLowerCase().includes("classif")) || "Defect Clasification";
+
+            const rawNikNama = String(row[keyNikNama] || "").trim();
+            if (!rawNikNama || rawNikNama === "-") continue;
+
+            const tgl = parseExcelDate(row[keyTanggal]);
+            const line = String(row[keyLine] || "").trim();
+
+            const defectItems = [];
+            const firstReason = cleanText(row[keyReason]);
+            const firstClass = normalizeClass(row[keyClass]);
+            if (firstReason && firstReason !== "-") {
+              defectItems.push({ reason: firstReason, cls: firstClass });
+            }
+
+            for (let j = i + 1; j < rows.length; j++) {
+              const nextRow = rows[j];
+              const nextTgl = String(nextRow[keyTanggal] || "").trim();
+              const nextNik = String(nextRow[keyNikNama] || "").trim();
+              if (nextTgl !== "" || nextNik !== "") break;
+              const nextReason = cleanText(nextRow[keyReason]);
+              const nextClass = normalizeClass(nextRow[keyClass]);
+              if (nextReason && nextReason !== "-") {
+                defectItems.push({ reason: nextReason, cls: nextClass });
+              }
+            }
+
+            const linesSplit = rawNikNama.split(String.fromCharCode(10));
+            linesSplit.forEach(entry => {
+              const clean = entry.replace(String.fromCharCode(13), "").trim();
+              if (!clean || clean === "-") return;
+              const parts = clean.split(" - ");
+              const nik = (parts[0] || "").trim();
+              const nama = (parts.slice(1).join(" - ") || clean).trim();
+              parsed.push({
+                tanggal: tgl,
+                line: line,
+                defects: defectItems,
+                nik: nik,
+                nama: nama
+              });
+            });
+          }
+
+          rawData = parsed;
+          updateLineOptions();
+          renderRanking();
+          status.textContent = "Selesai! " + parsed.length + " catatan operator berhasil diproses dari \"" + sheetName + "\".";
+          status.className = "text-xs text-emerald-700 font-medium mt-2";
+        } catch (err) {
+          console.error(err);
+          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
+          status.className = "text-xs text-rose-600 font-medium mt-2";
+        }
+      };
+      reader.readAsArrayBuffer(selectedFile);
+    }
+
+    function renderRanking() {
+      const bulan = document.getElementById("filterBulan").value;
+      const line = document.getElementById("filterLine").value;
+      const cari = document.getElementById("filterCari").value.trim().toLowerCase();
+
+      const allowCritical = activeClasses.CRITICAL;
+      const allowMajor = activeClasses.MAJOR;
+      const allowMinor = activeClasses.MINOR;
+
+      const selectedLabels = [];
+      if (allowCritical) selectedLabels.push("Critical");
+      if (allowMajor) selectedLabels.push("Major");
+      if (allowMinor) selectedLabels.push("Minor");
+      document.getElementById("infoKlasifikasi").textContent =
+        selectedLabels.length === 0
+          ? "Tidak ada dipilih"
+          : selectedLabels.join(", ");
+
+      const rekap = {};
+      let totalKejadian = 0;
+
+      rawData.forEach(item => {
+        if (bulan && !(item.tanggal || "").startsWith(bulan)) return;
+        if (line !== "ALL" && item.line !== line) return;
+
+        const matchedDefects = (item.defects || []).filter(d => {
+          if (d.cls === "CRITICAL") return allowCritical;
+          if (d.cls === "MAJOR") return allowMajor;
+          if (d.cls === "MINOR") return allowMinor;
+          return allowCritical && allowMajor && allowMinor;
+        });
+
+        if (matchedDefects.length === 0) return;
+
+        if (cari) {
+          const reasonText = matchedDefects.map(d => d.reason).join(" ");
+          const hay = (item.nik + " " + item.nama + " " + reasonText).toLowerCase();
+          if (!hay.includes(cari)) return;
+        }
+
+        const key = item.nik + "__" + item.nama;
+        if (!rekap[key]) {
+          rekap[key] = { nik: item.nik, nama: item.nama, total: 0, reasons: {} };
+        }
+        rekap[key].total += 1;
+        totalKejadian += 1;
+
+        matchedDefects.forEach(d => {
+          rekap[key].reasons[d.reason] = (rekap[key].reasons[d.reason] || 0) + 1;
+        });
+      });
+
+      const ranking = Object.values(rekap).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
+
+      document.getElementById("statTotal").textContent = totalKejadian;
+      document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
+
+      const tbody = document.getElementById("rankingBody");
+      const colSpan = showDefect ? 5 : 4;
+      if (!ranking.length) {
+        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = ranking.map((row, idx) => {
+        const badgeClass = idx === 0
+          ? "bg-rose-100 text-rose-700"
+          : idx === 1
+          ? "bg-amber-100 text-amber-700"
+          : idx === 2
+          ? "bg-orange-100 text-orange-700"
+          : "bg-slate-100 text-slate-600";
+
+        let defectCell = "";
+        if (showDefect) {
+          const reasonBadges = Object.entries(row.reasons)
+            .sort((a, b) => b[1] - a[1])
+            .map(([rName, rCount]) =>
+              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 defect-tag">' +
+                rName + ' <b>(' + rCount + ')</b>' +
+              '</span>'
+            ).join("");
+          defectCell = '<td class="py-2 px-4">' + (reasonBadges || '<span class="text-xs text-slate-400">-</span>') + '</td>';
+        }
+
+        return (
+          '<tr class="hover:bg-slate-50 transition align-top">' +
+            '<td class="py-2 px-4 text-center">' +
+              '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold print-badge ' + badgeClass + '">' + (idx + 1) + '</span>' +
+            '</td>' +
+            '<td class="py-2 px-4 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">' + row.nik + '</td>' +
+            '<td class="py-2 px-4 font-medium text-slate-900 whitespace-nowrap">' + row.nama + '</td>' +
+            defectCell +
+            '<td class="py-2 px-4 text-right font-bold text-blue-700 whitespace-nowrap">' + row.total + '</td>' +
+          '</tr>'
+        );
+      }).join("");
+    }
+  </script>
+</body>
+</html>
