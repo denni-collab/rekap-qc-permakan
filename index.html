@@ -98,26 +98,43 @@
         <div>
           <h1 id="judulLaporan" class="text-xl sm:text-2xl font-bold text-slate-900">Rekap & Ranking Permakan QC</h1>
           <p id="subjudulLine" class="text-sm font-semibold text-blue-700 mt-0.5 hidden"></p>
-          <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC, lalu klik tombol Run untuk mengurutkan NIK & Nama</p>
+          <p class="text-sm text-slate-500 mt-0.5">Tambahkan satu atau beberapa file Excel QC, lalu klik tombol Run untuk mengurutkan NIK & Nama</p>
         </div>
         <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition cursor-pointer">
           Cetak / PDF
         </button>
       </div>
 
-      <!-- Upload Excel + Tombol Run (Selalu Aktif) -->
+      <!-- Area Upload: Tambah File, Hapus Semua, & Run -->
       <div class="mt-5 pt-4 border-t border-slate-100">
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
-          <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Upload File Excel (.xlsx / .xls / .csv)</div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="onFileSelected(event)"
-              class="flex-1 block w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-            <button id="btnRun" onclick="runExcelProcess()"
-              class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm px-6 py-2.5 rounded-lg transition shadow-sm whitespace-nowrap cursor-pointer">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Upload File Excel (.xlsx / .xls / .csv)</div>
+
+          <!-- Input file disembunyikan, dipicu oleh tombol Tambah File -->
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" multiple onchange="onFilesAdded(event)" class="hidden" />
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="document.getElementById('excelInput').click()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition shadow-sm cursor-pointer">
+              + Tambah File
+            </button>
+            <button type="button" id="btnClearAll" onclick="clearAllFiles()"
+              class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-sm px-4 py-2.5 rounded-lg transition cursor-pointer">
+              Hapus Semua
+            </button>
+            <button type="button" id="btnRun" onclick="runExcelProcess()"
+              class="sm:ml-auto bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm px-6 py-2.5 rounded-lg transition shadow-sm whitespace-nowrap cursor-pointer">
               Run / Proses Data
             </button>
           </div>
-          <p id="excelStatus" class="text-xs text-emerald-700/90 mt-2">Pilih file QC End Line terlebih dahulu, lalu klik tombol <b>Run / Proses Data</b>.</p>
+
+          <!-- Daftar File yang Dipilih -->
+          <div id="fileListContainer" class="hidden pt-1">
+            <div class="text-xs font-semibold text-slate-600 mb-1.5">File yang siap diproses (<span id="fileCount">0</span>):</div>
+            <div id="fileList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <p id="excelStatus" class="text-xs text-emerald-700/90">Klik <b>+ Tambah File</b> untuk memilih file QC End Line, lalu klik <b>Run / Proses Data</b>.</p>
         </div>
       </div>
     </div>
@@ -191,7 +208,7 @@
         </div>
         <div class="lg:col-span-1">
           <button onclick="resetFilter()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer">
-            Reset
+            Reset Filter
           </button>
         </div>
       </div>
@@ -236,7 +253,7 @@
           <tbody id="rankingBody" class="divide-y divide-slate-100">
             <tr>
               <td colspan="5" class="py-10 px-4 text-center text-slate-400">
-                Pilih file <b>.xlsx</b> di atas lalu klik tombol <b>Run / Proses Data</b> untuk menampilkan ranking.
+                Klik <b>+ Tambah File</b> di atas lalu klik <b>Run / Proses Data</b> untuk menampilkan ranking.
               </td>
             </tr>
           </tbody>
@@ -247,13 +264,88 @@
 
   <script>
     let rawData = [];
-    let selectedFile = null;
+    let selectedFiles = [];
     let showDefect = true;
     const activeClasses = {
       CRITICAL: true,
       MAJOR: true,
       MINOR: true
     };
+
+    // Menambahkan file tanpa menimpa file yang sudah ada (cegah duplikat nama+ukuran)
+    function onFilesAdded(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const alreadyExists = selectedFiles.some(
+          f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified
+        );
+        if (!alreadyExists) {
+          selectedFiles.push(file);
+        }
+      });
+
+      // Reset input agar file yang sama bisa dipilih ulang jika tadi dihapus
+      event.target.value = "";
+      renderFileList();
+
+      const status = document.getElementById("excelStatus");
+      status.innerHTML = 'Ada <b>' + selectedFiles.length + ' file</b> siap diproses. Pastikan sudah benar, lalu klik <b>Run / Proses Data</b>.';
+      status.className = "text-xs text-blue-700 font-medium";
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderFileList();
+
+      const status = document.getElementById("excelStatus");
+      if (selectedFiles.length === 0) {
+        rawData = [];
+        updateLineOptions();
+        renderRanking();
+        status.innerHTML = 'Semua file dihapus. Klik <b>+ Tambah File</b> untuk memilih file QC.';
+        status.className = "text-xs text-emerald-700/90";
+      } else {
+        status.innerHTML = 'File dihapus. Tersisa <b>' + selectedFiles.length + ' file</b>. Klik <b>Run / Proses Data</b> untuk memperbarui hasil.';
+        status.className = "text-xs text-amber-700 font-medium";
+      }
+    }
+
+    function clearAllFiles() {
+      selectedFiles = [];
+      rawData = [];
+      document.getElementById("excelInput").value = "";
+      renderFileList();
+      updateLineOptions();
+      renderRanking();
+
+      const status = document.getElementById("excelStatus");
+      status.innerHTML = 'Daftar file dan tabel sudah dibersihkan. Klik <b>+ Tambah File</b> untuk memulai lagi.';
+      status.className = "text-xs text-emerald-700/90";
+    }
+
+    function renderFileList() {
+      const container = document.getElementById("fileListContainer");
+      const list = document.getElementById("fileList");
+      const count = document.getElementById("fileCount");
+
+      count.textContent = selectedFiles.length;
+      if (!selectedFiles.length) {
+        container.classList.add("hidden");
+        list.innerHTML = "";
+        return;
+      }
+
+      container.classList.remove("hidden");
+      list.innerHTML = selectedFiles.map((file, idx) =>
+        '<span class="inline-flex items-center gap-1.5 bg-white border border-emerald-200 text-slate-700 text-xs px-2.5 py-1 rounded-lg shadow-sm">' +
+          '<span class="truncate max-w-[220px]" title="' + file.name + '">' + file.name + '</span>' +
+          '<button type="button" onclick="removeFile(' + idx + ')" title="Hapus file ini" ' +
+            'class="text-rose-500 hover:text-rose-700 font-bold text-sm leading-none px-1 cursor-pointer">×</button>' +
+        '</span>'
+      ).join("");
+    }
 
     function updateClassButtons() {
       const btnCrit = document.getElementById("btnCritical");
@@ -402,110 +494,110 @@
       return results;
     }
 
-    function onFileSelected(event) {
-      const file = event.target.files[0];
-      const status = document.getElementById("excelStatus");
-      if (!file) {
-        selectedFile = null;
-        status.textContent = "Pilih file QC End Line terlebih dahulu, lalu klik tombol Run / Proses Data.";
-        status.className = "text-xs text-emerald-700/90 mt-2";
-        return;
-      }
-      selectedFile = file;
-      status.innerHTML = 'File siap diproses: <b>' + file.name + '</b>. Pastikan file sudah benar, lalu klik <b>Run / Proses Data</b>.';
-      status.className = "text-xs text-blue-700 font-medium mt-2";
+    function readSingleExcel(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const sheetName = workbook.SheetNames.includes("Data QC") ? "Data QC" : workbook.SheetNames[0];
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+            const parsed = [];
+            for (let i = 0; i < rows.length; i++) {
+              const row = rows[i];
+              const keys = Object.keys(row);
+              const keyNikNama = keys.find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
+              const keyTanggal = keys.find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
+              const keyLine = keys.find(k => k.toLowerCase().includes("line")) || "Line";
+              const keyReason = keys.find(k => k.toLowerCase().includes("defect reason")) || "Defect Reason";
+              const keyClass = keys.find(k => k.toLowerCase().includes("clasif") || k.toLowerCase().includes("classif")) || "Defect Clasification";
+
+              const rawNikNama = String(row[keyNikNama] || "").trim();
+              if (!rawNikNama || rawNikNama === "-") continue;
+
+              const tgl = parseExcelDate(row[keyTanggal]);
+              const line = String(row[keyLine] || "").trim();
+
+              const defectItems = [];
+              const firstReason = cleanText(row[keyReason]);
+              const firstClass = normalizeClass(row[keyClass]);
+              if (firstReason && firstReason !== "-") {
+                defectItems.push({ reason: firstReason, cls: firstClass });
+              }
+
+              for (let j = i + 1; j < rows.length; j++) {
+                const nextRow = rows[j];
+                const nextTgl = String(nextRow[keyTanggal] || "").trim();
+                const nextNik = String(nextRow[keyNikNama] || "").trim();
+                if (nextTgl !== "" || nextNik !== "") break;
+                const nextReason = cleanText(nextRow[keyReason]);
+                const nextClass = normalizeClass(nextRow[keyClass]);
+                if (nextReason && nextReason !== "-") {
+                  defectItems.push({ reason: nextReason, cls: nextClass });
+                }
+              }
+
+              const operators = splitOperators(rawNikNama);
+              operators.forEach(op => {
+                parsed.push({
+                  tanggal: tgl,
+                  line: line,
+                  defects: defectItems,
+                  nik: op.nik,
+                  nama: op.nama
+                });
+              });
+            }
+            resolve(parsed);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
     }
 
-    function runExcelProcess() {
-      const fileInput = document.getElementById("excelInput");
-      const fileToProcess = selectedFile || (fileInput.files && fileInput.files[0]);
+    async function runExcelProcess() {
       const status = document.getElementById("excelStatus");
 
-      if (!fileToProcess) {
-        status.textContent = "Silakan pilih file Excel (.xlsx / .xls / .csv) terlebih dahulu!";
-        status.className = "text-xs text-rose-600 font-medium mt-2";
-        alert("Pilih file Excel terlebih dahulu!");
+      if (!selectedFiles.length) {
+        status.textContent = "Silakan klik + Tambah File untuk memilih file Excel terlebih dahulu!";
+        status.className = "text-xs text-rose-600 font-medium";
+        alert("Pilih minimal 1 file Excel terlebih dahulu!");
         return;
       }
 
       if (typeof XLSX === "undefined") {
         status.textContent = "Library pembaca Excel gagal dimuat. Periksa koneksi internet lalu refresh (Ctrl + F5).";
-        status.className = "text-xs text-rose-600 font-medium mt-2";
+        status.className = "text-xs text-rose-600 font-medium";
         alert("Gagal memuat pembaca Excel karena sinyal/internet. Silakan refresh halaman (Ctrl + F5).");
         return;
       }
 
-      status.textContent = "Memproses file " + fileToProcess.name + "...";
-      status.className = "text-xs text-blue-700 font-medium mt-2";
+      status.textContent = "Memproses " + selectedFiles.length + " file...";
+      status.className = "text-xs text-blue-700 font-medium";
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
-          const sheetName = workbook.SheetNames.includes("Data QC") ? "Data QC" : workbook.SheetNames[0];
-          const sheet = workbook.Sheets[sheetName];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-
-          const parsed = [];
-          for (let i = 0; i < rows.length; i++) {
-            const row = rows[i];
-            const keys = Object.keys(row);
-            const keyNikNama = keys.find(k => k.toLowerCase().includes("nik") && k.toLowerCase().includes("nama")) || "NIK - Nama";
-            const keyTanggal = keys.find(k => k.toLowerCase().includes("tanggal")) || "Tanggal";
-            const keyLine = keys.find(k => k.toLowerCase().includes("line")) || "Line";
-            const keyReason = keys.find(k => k.toLowerCase().includes("defect reason")) || "Defect Reason";
-            const keyClass = keys.find(k => k.toLowerCase().includes("clasif") || k.toLowerCase().includes("classif")) || "Defect Clasification";
-
-            const rawNikNama = String(row[keyNikNama] || "").trim();
-            if (!rawNikNama || rawNikNama === "-") continue;
-
-            const tgl = parseExcelDate(row[keyTanggal]);
-            const line = String(row[keyLine] || "").trim();
-
-            const defectItems = [];
-            const firstReason = cleanText(row[keyReason]);
-            const firstClass = normalizeClass(row[keyClass]);
-            if (firstReason && firstReason !== "-") {
-              defectItems.push({ reason: firstReason, cls: firstClass });
-            }
-
-            for (let j = i + 1; j < rows.length; j++) {
-              const nextRow = rows[j];
-              const nextTgl = String(nextRow[keyTanggal] || "").trim();
-              const nextNik = String(nextRow[keyNikNama] || "").trim();
-              if (nextTgl !== "" || nextNik !== "") break;
-              const nextReason = cleanText(nextRow[keyReason]);
-              const nextClass = normalizeClass(nextRow[keyClass]);
-              if (nextReason && nextReason !== "-") {
-                defectItems.push({ reason: nextReason, cls: nextClass });
-              }
-            }
-
-            const operators = splitOperators(rawNikNama);
-            operators.forEach(op => {
-              parsed.push({
-                tanggal: tgl,
-                line: line,
-                defects: defectItems,
-                nik: op.nik,
-                nama: op.nama
-              });
-            });
-          }
-
-          rawData = parsed;
-          updateLineOptions();
-          renderRanking();
-          status.textContent = "Selesai! " + parsed.length + " catatan operator berhasil diproses dari \"" + sheetName + "\".";
-          status.className = "text-xs text-emerald-700 font-medium mt-2";
-        } catch (err) {
-          console.error(err);
-          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
-          status.className = "text-xs text-rose-600 font-medium mt-2";
+      try {
+        let combined = [];
+        for (const file of selectedFiles) {
+          const fileRows = await readSingleExcel(file);
+          combined = combined.concat(fileRows);
         }
-      };
-      reader.readAsArrayBuffer(fileToProcess);
+
+        rawData = combined;
+        updateLineOptions();
+        renderRanking();
+        status.textContent = "Selesai! " + combined.length + " catatan operator berhasil diproses dari " + selectedFiles.length + " file.";
+        status.className = "text-xs text-emerald-700 font-medium";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Salah satu file tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
+        status.className = "text-xs text-rose-600 font-medium";
+      }
     }
 
     function renderRanking() {
@@ -568,7 +660,7 @@
       const tbody = document.getElementById("rankingBody");
       const colSpan = showDefect ? 5 : 4;
       if (!ranking.length) {
-        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Belum ada data permakan yang ditampilkan.</td></tr>';
         return;
       }
 
