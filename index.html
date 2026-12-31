@@ -100,20 +100,20 @@
           <p id="subjudulLine" class="text-sm font-semibold text-blue-700 mt-0.5 hidden"></p>
           <p class="text-sm text-slate-500 mt-0.5">Upload file Excel dari departemen QC, lalu klik tombol Run untuk mengurutkan NIK & Nama</p>
         </div>
-        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition cursor-pointer">
           Cetak / PDF
         </button>
       </div>
 
-      <!-- Upload Excel + Tombol Run -->
+      <!-- Upload Excel + Tombol Run (Selalu Aktif) -->
       <div class="mt-5 pt-4 border-t border-slate-100">
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
           <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Upload File Excel (.xlsx / .xls / .csv)</div>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" onchange="onFileSelected(event)"
               class="flex-1 block w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer" />
-            <button id="btnRun" onclick="runExcelProcess()" disabled
-              class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm px-6 py-2.5 rounded-lg transition shadow-sm whitespace-nowrap">
+            <button id="btnRun" onclick="runExcelProcess()"
+              class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm px-6 py-2.5 rounded-lg transition shadow-sm whitespace-nowrap cursor-pointer">
               Run / Proses Data
             </button>
           </div>
@@ -131,11 +131,11 @@
           <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Kolom Defect:</span>
           <div class="inline-flex bg-slate-100 p-1 rounded-xl">
             <button id="btnShowDefect" onclick="setShowDefect(true)"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm">
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm cursor-pointer">
               Tampilkan Defect
             </button>
             <button id="btnHideDefect" onclick="setShowDefect(false)"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer">
               Sembunyikan Defect
             </button>
           </div>
@@ -146,19 +146,19 @@
           <span class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Klasifikasi:</span>
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="btnCritical" onclick="toggleClass('CRITICAL')"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm">
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm cursor-pointer">
               Critical
             </button>
             <button id="btnMajor" onclick="toggleClass('MAJOR')"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm">
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm cursor-pointer">
               Major
             </button>
             <button id="btnMinor" onclick="toggleClass('MINOR')"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm">
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm cursor-pointer">
               Minor
             </button>
             <button id="btnAllClass" onclick="selectAllClasses()"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer">
               Semua
             </button>
           </div>
@@ -190,7 +190,7 @@
             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div class="lg:col-span-1">
-          <button onclick="resetFilter()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+          <button onclick="resetFilter()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer">
             Reset
           </button>
         </div>
@@ -261,16 +261,16 @@
       const btnMin = document.getElementById("btnMinor");
 
       btnCrit.className = activeClasses.CRITICAL
-        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm"
-        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-300";
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-rose-600 bg-rose-600 text-white shadow-sm cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-rose-600 hover:border-rose-300 cursor-pointer";
 
       btnMaj.className = activeClasses.MAJOR
-        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm"
-        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-amber-600 hover:border-amber-300";
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500 bg-amber-500 text-white shadow-sm cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-amber-600 hover:border-amber-300 cursor-pointer";
 
       btnMin.className = activeClasses.MINOR
-        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm"
-        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:border-slate-400";
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-600 bg-slate-600 text-white shadow-sm cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:border-slate-400 cursor-pointer";
     }
 
     function toggleClass(cls) {
@@ -315,12 +315,12 @@
       const thDefect = document.getElementById("thDefect");
 
       if (showDefect) {
-        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm";
-        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
+        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm cursor-pointer";
+        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer";
         thDefect.style.display = "";
       } else {
-        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-white shadow-sm";
-        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
+        btnHide.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-800 text-white shadow-sm cursor-pointer";
+        btnShow.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer";
         thDefect.style.display = "none";
       }
 
@@ -380,7 +380,6 @@
       return s;
     }
 
-    // Pemecah operator otomatis: memisahkan berdasarkan baris baru (\n) MAUPUN tanda koma diikuti NIK
     function splitOperators(rawText) {
       const byLine = String(rawText || "").split(String.fromCharCode(10));
       const results = [];
@@ -389,7 +388,6 @@
         const cleanedLine = line.replace(String.fromCharCode(13), "").trim();
         if (!cleanedLine || cleanedLine === "-") return;
 
-        // Pecah lagi jika ada koma (,) yang diikuti angka NIK minimal 4 digit & tanda hubung (-)
         const subEntries = cleanedLine.split(/,\s*(?=\d{4,}\s*-)/);
         subEntries.forEach(entry => {
           const clean = entry.trim();
@@ -407,27 +405,37 @@
     function onFileSelected(event) {
       const file = event.target.files[0];
       const status = document.getElementById("excelStatus");
-      const btnRun = document.getElementById("btnRun");
-
       if (!file) {
         selectedFile = null;
-        btnRun.disabled = true;
         status.textContent = "Pilih file QC End Line terlebih dahulu, lalu klik tombol Run / Proses Data.";
         status.className = "text-xs text-emerald-700/90 mt-2";
         return;
       }
-
       selectedFile = file;
-      btnRun.disabled = false;
       status.innerHTML = 'File siap diproses: <b>' + file.name + '</b>. Pastikan file sudah benar, lalu klik <b>Run / Proses Data</b>.';
       status.className = "text-xs text-blue-700 font-medium mt-2";
     }
 
     function runExcelProcess() {
-      if (!selectedFile) return;
-
+      const fileInput = document.getElementById("excelInput");
+      const fileToProcess = selectedFile || (fileInput.files && fileInput.files[0]);
       const status = document.getElementById("excelStatus");
-      status.textContent = "Memproses file " + selectedFile.name + "...";
+
+      if (!fileToProcess) {
+        status.textContent = "Silakan pilih file Excel (.xlsx / .xls / .csv) terlebih dahulu!";
+        status.className = "text-xs text-rose-600 font-medium mt-2";
+        alert("Pilih file Excel terlebih dahulu!");
+        return;
+      }
+
+      if (typeof XLSX === "undefined") {
+        status.textContent = "Library pembaca Excel gagal dimuat. Periksa koneksi internet lalu refresh (Ctrl + F5).";
+        status.className = "text-xs text-rose-600 font-medium mt-2";
+        alert("Gagal memuat pembaca Excel karena sinyal/internet. Silakan refresh halaman (Ctrl + F5).");
+        return;
+      }
+
+      status.textContent = "Memproses file " + fileToProcess.name + "...";
       status.className = "text-xs text-blue-700 font-medium mt-2";
 
       const reader = new FileReader();
@@ -461,3 +469,143 @@
             if (firstReason && firstReason !== "-") {
               defectItems.push({ reason: firstReason, cls: firstClass });
             }
+
+            for (let j = i + 1; j < rows.length; j++) {
+              const nextRow = rows[j];
+              const nextTgl = String(nextRow[keyTanggal] || "").trim();
+              const nextNik = String(nextRow[keyNikNama] || "").trim();
+              if (nextTgl !== "" || nextNik !== "") break;
+              const nextReason = cleanText(nextRow[keyReason]);
+              const nextClass = normalizeClass(nextRow[keyClass]);
+              if (nextReason && nextReason !== "-") {
+                defectItems.push({ reason: nextReason, cls: nextClass });
+              }
+            }
+
+            const operators = splitOperators(rawNikNama);
+            operators.forEach(op => {
+              parsed.push({
+                tanggal: tgl,
+                line: line,
+                defects: defectItems,
+                nik: op.nik,
+                nama: op.nama
+              });
+            });
+          }
+
+          rawData = parsed;
+          updateLineOptions();
+          renderRanking();
+          status.textContent = "Selesai! " + parsed.length + " catatan operator berhasil diproses dari \"" + sheetName + "\".";
+          status.className = "text-xs text-emerald-700 font-medium mt-2";
+        } catch (err) {
+          console.error(err);
+          status.textContent = "File tidak bisa dibaca. Pastikan formatnya .xlsx / .xls / .csv.";
+          status.className = "text-xs text-rose-600 font-medium mt-2";
+        }
+      };
+      reader.readAsArrayBuffer(fileToProcess);
+    }
+
+    function renderRanking() {
+      const bulan = document.getElementById("filterBulan").value;
+      const line = document.getElementById("filterLine").value;
+      const cari = document.getElementById("filterCari").value.trim().toLowerCase();
+
+      const allowCritical = activeClasses.CRITICAL;
+      const allowMajor = activeClasses.MAJOR;
+      const allowMinor = activeClasses.MINOR;
+
+      const selectedLabels = [];
+      if (allowCritical) selectedLabels.push("Critical");
+      if (allowMajor) selectedLabels.push("Major");
+      if (allowMinor) selectedLabels.push("Minor");
+      document.getElementById("infoKlasifikasi").textContent =
+        selectedLabels.length === 0
+          ? "Tidak ada dipilih"
+          : selectedLabels.join(", ");
+
+      const rekap = {};
+      let totalKejadian = 0;
+
+      rawData.forEach(item => {
+        if (bulan && !(item.tanggal || "").startsWith(bulan)) return;
+        if (line !== "ALL" && item.line !== line) return;
+
+        const matchedDefects = (item.defects || []).filter(d => {
+          if (d.cls === "CRITICAL") return allowCritical;
+          if (d.cls === "MAJOR") return allowMajor;
+          if (d.cls === "MINOR") return allowMinor;
+          return allowCritical && allowMajor && allowMinor;
+        });
+
+        if (matchedDefects.length === 0) return;
+
+        if (cari) {
+          const reasonText = matchedDefects.map(d => d.reason).join(" ");
+          const hay = (item.nik + " " + item.nama + " " + reasonText).toLowerCase();
+          if (!hay.includes(cari)) return;
+        }
+
+        const key = item.nik.toLowerCase();
+        if (!rekap[key]) {
+          rekap[key] = { nik: item.nik, nama: item.nama, total: 0, reasons: {} };
+        }
+        rekap[key].total += 1;
+        totalKejadian += 1;
+
+        matchedDefects.forEach(d => {
+          rekap[key].reasons[d.reason] = (rekap[key].reasons[d.reason] || 0) + 1;
+        });
+      });
+
+      const ranking = Object.values(rekap).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
+
+      document.getElementById("statTotal").textContent = totalKejadian;
+      document.getElementById("infoPeriode").textContent = bulan ? "Periode: " + bulan : "Semua periode";
+
+      const tbody = document.getElementById("rankingBody");
+      const colSpan = showDefect ? 5 : 4;
+      if (!ranking.length) {
+        tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="py-10 px-4 text-center text-slate-400">Tidak ada data permakan yang cocok dengan filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = ranking.map((row, idx) => {
+        const badgeClass = idx === 0
+          ? "bg-rose-100 text-rose-700"
+          : idx === 1
+          ? "bg-amber-100 text-amber-700"
+          : idx === 2
+          ? "bg-orange-100 text-orange-700"
+          : "bg-slate-100 text-slate-600";
+
+        let defectCell = "";
+        if (showDefect) {
+          const reasonBadges = Object.entries(row.reasons)
+            .sort((a, b) => b[1] - a[1])
+            .map(([rName, rCount]) =>
+              '<span class="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-0.5 rounded-md mr-1 mb-1 defect-tag">' +
+                rName + ' <b>(' + rCount + ')</b>' +
+              '</span>'
+            ).join("");
+          defectCell = '<td class="py-2 px-4">' + (reasonBadges || '<span class="text-xs text-slate-400">-</span>') + '</td>';
+        }
+
+        return (
+          '<tr class="hover:bg-slate-50 transition align-top">' +
+            '<td class="py-2 px-4 text-center">' +
+              '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold print-badge ' + badgeClass + '">' + (idx + 1) + '</span>' +
+            '</td>' +
+            '<td class="py-2 px-4 font-mono text-xs sm:text-sm text-slate-600 whitespace-nowrap">' + row.nik + '</td>' +
+            '<td class="py-2 px-4 font-medium text-slate-900 whitespace-nowrap">' + row.nama + '</td>' +
+            defectCell +
+            '<td class="py-2 px-4 text-right font-bold text-blue-700 whitespace-nowrap">' + row.total + '</td>' +
+          '</tr>'
+        );
+      }).join("");
+    }
+  </script>
+</body>
+</html>
